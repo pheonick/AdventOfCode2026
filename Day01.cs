@@ -7,19 +7,17 @@ public static class Day01
     public static void Solve()
     {
         var stopwatch = Stopwatch.StartNew();
-        var input = File.ReadAllLines("Day01.txt").Select(int.Parse);
+        var input = File.ReadAllLines("Day01.txt")
+            .Select(int.Parse)
+            .GroupBy(i => i)
+            .OrderByDescending(g => g.Count())
+            .ToArray();
 
-        var dict = new Dictionary<int, int>();
-        foreach (var line in input)
-        {
-            if (!dict.TryAdd(line, 1))
-            {
-                dict[line]++;
-            }
-        }
-
-        Console.WriteLine($"Solution1: {dict.OrderByDescending(d => d.Value).Take(3).Select(a => a.Key).Aggregate((a, b) => a * b)}");
-        Console.WriteLine($"Solution2: {dict.OrderBy(d => d.Value).Take(3).Select(a => a.Key).Aggregate((a, b) => a * b)}");
+        Console.WriteLine($"Solution1: {MultiplyValues(input.Take(3))}");
+        Console.WriteLine($"Solution2: {MultiplyValues(input.TakeLast(3))}");
         Console.WriteLine($"Took     : {stopwatch.Elapsed}");
     }
+
+    private static int MultiplyValues(IEnumerable<IGrouping<int, int>> values) =>
+        values.Select(a => a.Key).Aggregate((a, b) => a * b);
 }
