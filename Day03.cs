@@ -11,32 +11,8 @@ public class Day03
         var map = File.ReadAllLines("Day03.txt").Select(line => line.Select(ch => ch).ToArray()).ToArray();
 
         var solution1 = 0;
-        for (var y1 = 0; y1 < map.Length; y1++)
-        {
-            var line1 = map[y1];
-            for (var x1 = 0; x1 < line1.Length; x1++)
-            {
-                var c1 = line1[x1];
-                if (c1 == '#')
-                {
-                    for (var x2 = x1 + 1; x2 < line1.Length; x2++)
-                    {
-                        var c2 = line1.ElementAtOrDefault(x2);
-                        if (c2 == '#')
-                        {
-                            var y2 = y1 + x2 - x1;
-                            var line2 = map.ElementAtOrDefault(y2);
-                            if (line2?[x1] == '#' && line2?[x2] == '#')
-                            {
-                                solution1++;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
         var solution2 = 0;
+
         for (var y1 = 0; y1 < map.Length; y1++)
         {
             for (var x1 = 0; x1 < map[0].Length; x1++)
@@ -55,6 +31,10 @@ public class Day03
 
                                 if (map.CharAtOrDefault(y1 + xDiff, x1 - yDiff) == '#' && map.CharAtOrDefault(y1 + yDiff + xDiff, x2 - yDiff) == '#')
                                 {
+                                    if (yDiff == 0)
+                                    {
+                                        solution1++;
+                                    }
                                     solution2++;
                                 }
                             }
