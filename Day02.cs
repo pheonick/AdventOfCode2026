@@ -49,8 +49,7 @@ public class Day02
         var c = patternDict[curr];
 
         var step = c - p;
-        var abs = 6 + step;
-        var mod = abs % 6;
+        var mod = (6 + step) % 6;
         var wrap = mod + (step == 0 ? 6 : 0);
 
         return wrap;
