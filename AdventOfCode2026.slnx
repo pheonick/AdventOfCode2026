@@ -1,3 +1,6 @@
 <Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Day04.txt" />
+  </Folder>
   <Project Path="AdventOfCode2026.csproj" />
 </Solution>

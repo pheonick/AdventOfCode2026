@@ -7,12 +7,12 @@ public class Day02
     const string reversePattern = "rvbgyo";
     private static readonly Dictionary<char, int> patternDict = new Dictionary<char, int>
     {
-        {'r',0},
-        {'o',1},
-        {'y',2},
-        {'g',3},
-        {'b',4},
-        {'v',5},
+        {'r', 0},
+        {'o', 1},
+        {'y', 2},
+        {'g', 3},
+        {'b', 4},
+        {'v', 5},
     };
 
     public static void Solve()
