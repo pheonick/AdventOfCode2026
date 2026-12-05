@@ -33,26 +33,10 @@ namespace AdventOfCode2026
             return line.Length;
         }
 
-        private static bool HasCycle(string line, int size)
-        {
-            for (var offset = 0; offset < size; offset++)
-            {
-                var group = line
-                    .Skip(offset)
-                    .Where((ch, index) => index % size == 0 && ch != '?');
-
-                if (!group.Any())
-                {
-                    continue;
-                }
-
-                if (group.Distinct().Skip(1).Any())
-                {
-                    return false;
-                }
-            }
-
-            return true;
-        }
+        private static bool HasCycle(string line, int size) => line
+            .Select((ch, index) => (ch, index))
+            .Where(x => x.ch != '?')
+            .GroupBy(x => x.index % size)
+            .All(group => group.Select(x => x.ch).Distinct().Count() == 1);
     }
 }
