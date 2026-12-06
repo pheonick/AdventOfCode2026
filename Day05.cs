@@ -11,7 +11,7 @@ public class Day05
         var actions = File.ReadAllText("Day05.txt")
             .Split()
             .Select(input => input.Trim("[]").ToString())
-            .Select(input => GetAction(input));
+            .Select(GetAction);
 
         var solution1 = Calculate(actions, 3);
         var solution2 = Calculate(actions);
