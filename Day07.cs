@@ -15,8 +15,9 @@ public partial class Day07
         var (points, calculatables, betweens) = GetItems(input);
 
         var solution1 = FindCoordinates(points, calculatables, betweens, "SHOVEL");
-        var solution2 = FindCoordinates(points, calculatables, betweens, "X");
         Console.WriteLine($"Solution1: {solution1.x},{solution1.y}");
+
+        var solution2 = FindCoordinatesPart2(points, calculatables, betweens, "X");
         Console.WriteLine($"Solution2: {solution2.x},{solution2.y}");
 
         Console.WriteLine($"Took: {stopwatch.Elapsed}");
@@ -71,6 +72,135 @@ public partial class Day07
                 if (seen.Add(between.between.b))
                 {
                     queue.Enqueue(between.between.b);
+                }
+            }
+        }
+
+        return seen;
+    }
+
+    private static (int x, int y) FindCoordinatesPart2(
+        Dictionary<string, (int x, int y)> points,
+        IEnumerable<(string target, (int x, int y) distance, string from)> calculatables,
+        IEnumerable<(string target, (string a, string b) between)> betweens,
+        string targetName)
+    {
+        while (!points.ContainsKey(targetName))
+        {
+            var toDo = new Queue<string>(TraversalPathToPart2(targetName, calculatables, betweens).Reverse());
+            var unknowns = new HashSet<string>();
+
+            while (toDo.TryDequeue(out var item))
+            {
+                if (points.ContainsKey(item))
+                {
+                    continue;
+                }
+
+                foreach (var calculatable in calculatables.Where(x => x.target == item))
+                {
+                    if (!points.ContainsKey(calculatable.from))
+                    {
+                        unknowns.Add(calculatable.from);
+                        continue;
+                    }
+
+                    points.Add(calculatable.target, (points[calculatable.from].x + calculatable.distance.x, points[calculatable.from].y + calculatable.distance.y));
+                }
+
+                foreach (var between in betweens.Where(x => x.target == item))
+                {
+                    var anyUnknowns = false;
+
+                    if (!points.ContainsKey(between.between.a))
+                    {
+                        unknowns.Add(between.between.a);
+                        anyUnknowns = true;
+                    }
+
+                    if (!points.ContainsKey(between.between.b))
+                    {
+                        unknowns.Add(between.between.b);
+                        anyUnknowns = true;
+                    }
+
+                    if (anyUnknowns)
+                    {
+                        continue;
+                    }
+
+                    points.Add(between.target, ((points[between.between.a].x + points[between.between.b].x) / 2, (points[between.between.a].y + points[between.between.b].y) / 2));
+                }
+            }
+
+            var queue = new Queue<string>(unknowns);
+
+            while (queue.TryDequeue(out var item))
+            {
+                foreach (var calculatable in calculatables.Where(x => x.from == item))
+                {
+                    if (points.ContainsKey(calculatable.target))
+                    {
+                        points.Add(calculatable.from, (points[calculatable.target].x - calculatable.distance.x, points[calculatable.target].y - calculatable.distance.y));
+                        unknowns.Remove(item);
+                    }
+                }
+
+                foreach (var between in betweens.Where(x => x.between.a == item || x.between.b == item))
+                {
+                    if (points.ContainsKey(between.target) && points.ContainsKey(between.between.a) && !points.ContainsKey(between.between.b))
+                    {
+                        points.Add(between.between.b, ((points[between.target].x * 2) - points[between.between.a].x, (points[between.target].y * 2) - points[between.between.a].y));
+                        unknowns.Remove(item);
+                    }
+
+                    if (points.ContainsKey(between.target) && points.ContainsKey(between.between.b) && !points.ContainsKey(between.between.a))
+                    {
+                        points.Add(between.between.a, ((points[between.target].x * 2) - points[between.between.b].x, (points[between.target].y * 2) - points[between.between.b].y));
+                        unknowns.Remove(item);
+                    }
+                }
+            }
+        }
+
+        return points[targetName];
+    }
+
+    private static IEnumerable<string> TraversalPathToPart2(string targetName, IEnumerable<(string target, (int x, int y) distance, string from)> calculatables, IEnumerable<(string target, (string a, string b) between)> betweens)
+    {
+        var seen = new HashSet<string>([targetName]);
+        var queue = new Queue<string>([targetName]);
+
+        while (queue.TryDequeue(out var item))
+        {
+            foreach (var calculatable in calculatables.Where(x => x.target == item || x.from == item))
+            {
+                if (seen.Add(calculatable.from))
+                {
+                    queue.Enqueue(calculatable.from);
+                }
+
+                if (seen.Add(calculatable.target))
+                {
+                    queue.Enqueue(calculatable.target);
+                }
+            }
+
+            foreach (var between in betweens.Where(x => x.target == item || x.between.a == item || x.between.b == item))
+            {
+                if (seen.Add(between.between.a))
+                {
+                    queue.Enqueue(between.between.a);
+                }
+
+                if (seen.Add(between.between.b))
+                {
+                    queue.Enqueue(between.between.b);
+                }
+
+                if (seen.Add(between.target))
+                {
+                    queue.Enqueue(between.target);
                 }
             }
         }
