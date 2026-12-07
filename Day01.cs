@@ -2,7 +2,7 @@ using System.Diagnostics;
 
 namespace AdventOfCode2026;
 
-public static class Day01
+public class Day01
 {
     public static void Solve()
     {
