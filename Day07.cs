@@ -85,79 +85,42 @@ public partial class Day07
         IEnumerable<(string target, (string a, string b) between)> betweens,
         string targetName)
     {
+        var allKeys = AllKeys(points, calculatables, betweens);
+
         while (!points.ContainsKey(targetName))
         {
-            var toDo = new Queue<string>(TraversalPathToPart2(targetName, calculatables, betweens).Reverse());
-            var unknowns = new HashSet<string>();
+            var toDo = new Queue<string>(allKeys.Except(points.Keys));
 
             while (toDo.TryDequeue(out var item))
             {
-                if (points.ContainsKey(item))
+                foreach (var calculatable in calculatables.Where(x => x.target == item || x.from == item))
                 {
-                    continue;
-                }
-
-                foreach (var calculatable in calculatables.Where(x => x.target == item))
-                {
-                    if (!points.ContainsKey(calculatable.from))
+                    if (points.ContainsKey(calculatable.from) && !points.ContainsKey(calculatable.target))
                     {
-                        unknowns.Add(calculatable.from);
-                        continue;
+                        points.Add(calculatable.target, (points[calculatable.from].x + calculatable.distance.x, points[calculatable.from].y + calculatable.distance.y));
                     }
 
-                    points.Add(calculatable.target, (points[calculatable.from].x + calculatable.distance.x, points[calculatable.from].y + calculatable.distance.y));
-                }
-
-                foreach (var between in betweens.Where(x => x.target == item))
-                {
-                    var anyUnknowns = false;
-
-                    if (!points.ContainsKey(between.between.a))
-                    {
-                        unknowns.Add(between.between.a);
-                        anyUnknowns = true;
-                    }
-
-                    if (!points.ContainsKey(between.between.b))
-                    {
-                        unknowns.Add(between.between.b);
-                        anyUnknowns = true;
-                    }
-
-                    if (anyUnknowns)
-                    {
-                        continue;
-                    }
-
-                    points.Add(between.target, ((points[between.between.a].x + points[between.between.b].x) / 2, (points[between.between.a].y + points[between.between.b].y) / 2));
-                }
-            }
-
-            var queue = new Queue<string>(unknowns);
-
-            while (queue.TryDequeue(out var item))
-            {
-                foreach (var calculatable in calculatables.Where(x => x.from == item))
-                {
-                    if (points.ContainsKey(calculatable.target))
+                    if (points.ContainsKey(calculatable.target) && !points.ContainsKey(calculatable.from))
                     {
                         points.Add(calculatable.from, (points[calculatable.target].x - calculatable.distance.x, points[calculatable.target].y - calculatable.distance.y));
-                        unknowns.Remove(item);
                     }
                 }
 
-                foreach (var between in betweens.Where(x => x.between.a == item || x.between.b == item))
+                foreach (var between in betweens.Where(x => x.target == item || x.between.a == item || x.between.b == item))
                 {
                     if (points.ContainsKey(between.target) && points.ContainsKey(between.between.a) && !points.ContainsKey(between.between.b))
                     {
                         points.Add(between.between.b, ((points[between.target].x * 2) - points[between.between.a].x, (points[between.target].y * 2) - points[between.between.a].y));
-                        unknowns.Remove(item);
                     }
 
                     if (points.ContainsKey(between.target) && points.ContainsKey(between.between.b) && !points.ContainsKey(between.between.a))
                     {
                         points.Add(between.between.a, ((points[between.target].x * 2) - points[between.between.b].x, (points[between.target].y * 2) - points[between.between.b].y));
-                        unknowns.Remove(item);
+                    }
+
+                    if (points.ContainsKey(between.between.a) && points.ContainsKey(between.between.b) && !points.ContainsKey(between.target))
+                    {
+                        points.Add(between.target, ((points[between.between.a].x + points[between.between.b].x) / 2, (points[between.between.a].y + points[between.between.b].y) / 2));
                     }
                 }
             }
@@ -166,46 +129,29 @@ public partial class Day07
         return points[targetName];
     }
 
-    private static IEnumerable<string> TraversalPathToPart2(string targetName, IEnumerable<(string target, (int x, int y) distance, string from)> calculatables, IEnumerable<(string target, (string a, string b) between)> betweens)
+    private static IEnumerable<string> AllKeys(Dictionary<string, (int x, int y)> points, IEnumerable<(string target, (int x, int y) distance, string from)> calculatables, IEnumerable<(string target, (string a, string b) between)> betweens)
     {
-        var seen = new HashSet<string>([targetName]);
-        var queue = new Queue<string>([targetName]);
+        var keys = new HashSet<string>();
 
-        while (queue.TryDequeue(out var item))
+        foreach (var point in points)
         {
-            foreach (var calculatable in calculatables.Where(x => x.target == item || x.from == item))
-            {
-                if (seen.Add(calculatable.from))
-                {
-                    queue.Enqueue(calculatable.from);
-                }
-
-                if (seen.Add(calculatable.target))
-                {
-                    queue.Enqueue(calculatable.target);
-                }
-            }
-
-            foreach (var between in betweens.Where(x => x.target == item || x.between.a == item || x.between.b == item))
-            {
-                if (seen.Add(between.between.a))
-                {
-                    queue.Enqueue(between.between.a);
-                }
-
-                if (seen.Add(between.between.b))
-                {
-                    queue.Enqueue(between.between.b);
-                }
-
-                if (seen.Add(between.target))
-                {
-                    queue.Enqueue(between.target);
-                }
-            }
+            keys.Add(point.Key);
         }
 
-        return seen;
+        foreach (var calculatable in calculatables)
+        {
+            keys.Add(calculatable.target);
+            keys.Add(calculatable.from);
+        }
+
+        foreach (var between in betweens)
+        {
+            keys.Add(between.target);
+            keys.Add(between.between.a);
+            keys.Add(between.between.b);
+        }
+
+        return keys;
     }
 
     private static (
