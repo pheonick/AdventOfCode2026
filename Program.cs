@@ -1,3 +1,3 @@
 using AdventOfCode2026;
 
-Day07.Solve();
+Day08.Solve();
